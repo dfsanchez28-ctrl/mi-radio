@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Radio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1116;--card:#171c24;--ink:#f2f4f7;--mut:#9aa4b2;--acc:#ffb400}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:4vh 5vw 2vh}
+h1{margin:0;font-weight:800;font-size:clamp(28px,4vw,52px);line-height:1.05}
+#clock{font-size:clamp(28px,4.5vw,64px);font-weight:600;font-variant-numeric:tabular-nums}
+#date{color:var(--mut);font-size:clamp(14px,1.4vw,20px);text-align:right}
+main{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw;padding:2vh 5vw;align-items:stretch}
+.st{all:unset;cursor:pointer;background:var(--card);border-radius:22px;padding:4vh 2vw;display:flex;flex-direction:column;justify-content:space-between;gap:2vh;border:4px solid transparent;transition:transform .15s,border-color .15s;position:relative}
+.st:focus-visible,.st.sel{border-color:#fff;transform:scale(1.03)}
+.logo{width:clamp(64px,9vw,140px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(26px,3.6vw,56px);color:#fff}
+.name{font-size:clamp(22px,2.8vw,42px);font-weight:800}
+.show{color:var(--mut);font-size:clamp(14px,1.3vw,20px)}
+.live{display:none;align-items:center;gap:10px;font-weight:600;color:var(--acc);font-size:clamp(14px,1.4vw,22px)}
+.st.on .live{display:flex}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:2vh 5vw 4vh;color:var(--mut);font-size:clamp(13px,1.2vw,18px)}
+#status{color:var(--ink);font-weight:600}
+.btn{all:unset;cursor:pointer;padding:10px 18px;border-radius:12px;background:var(--card);color:var(--ink);min-height:24px}
+.btn:focus-visible{outline:3px solid #fff}
+#vol{accent-color:var(--acc);width:160px}
+#dim{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;cursor:pointer}
+#dim.on{display:flex}
+#dimClock{font-size:clamp(60px,12vw,180px);font-weight:600;color:#3a3f47;font-variant-numeric:tabular-nums}
+#dimSt{color:#3a3f47;font-size:clamp(18px,2.4vw,34px)}
+@media(max-width:700px){main{grid-template-columns:1fr;overflow:auto}.st{flex-direction:row;align-items:center;padding:16px}body{overflow:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mi Radio</h1>
+  <div><div id="clock">--:--</div><div id="date"></div></div>
+</header>
+<main id="grid"></main>
+<footer>
+  <span>Estado: <span id="status">Elige una emisora</span></span>
+  <span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <label for="vol">Volumen</label><input id="vol" type="range" min="0" max="100" step="1" value="80">
+    <button class="btn" id="stop">Detener</button>
+    <button class="btn" id="dimBtn">Pantalla oscura</button>
+  </span>
+  <span>← → elegir · OK/Enter escuchar · D pantalla oscura</span>
+</footer>
+<div id="dim" title="Toca o presiona una tecla para volver"><div id="dimClock"></div><div id="dimSt"></div></div>
+<audio id="au" preload="none"></audio>
+<script>
+{
+const ST = [
+  {id:"w", name:"W Radio", show:"6AM W · La W", color:"#d4202b", mark:"W",
+   urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/WRADIO_ZR.mp3",
+         "https://playerservices.streamtheworld.com/api/livestream-redirect/WRADIOAAC_RW.aac"]},
+  {id:"blu", name:"Blu Radio", show:"Mañanas Blu · BLU Nacional", color:"#1a5fd1", mark:"blu",
+   urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/BLURADIO.mp3",
+         "https://playerservices.streamtheworld.com/api/livestream-redirect/BLURADIO_LD.mp3"]},
+  {id:"caracol", name:"Caracol Radio", show:"6AM Hoy por Hoy", color:"#e8a400", mark:"C",
+   urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/CARACOL_RADIOAAC.aac",
+         "https://playerservices.streamtheworld.com/api/livestream-redirect/CARACOL_RADIO.mp3"]}
+];
+const $ = s => document.querySelector(s);
+const au = $("#au"), grid = $("#grid"), status = $("#status");
+const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+
+grid.innerHTML = ST.map((s,i) => `
+  <button class="st" data-i="${i}" id="st-${s.id}">
+    <div class="logo" style="background:${s.color}">${s.mark}</div>
+    <div><div class="name">${s.name}</div><div class="show">${s.show}</div></div>
+    <div class="live"><span class="dot"></span>En vivo</div>
+  </button>`).join("");
+const cards = [...grid.querySelectorAll(".st")];
+
+let sel = Math.max(0, ST.findIndex(s => s.id === store.get("radio.last")));
+let cur = -1, urlIdx = 0, retries = 0, retryTimer = null, wantPlay = false;
+
+function select(i){ sel = (i + ST.length) % ST.length; cards.forEach((c,j)=>c.classList.toggle("sel", j===sel)); cards[sel].focus(); }
+function setStatus(t){ status.textContent = t; }
+
+function play(i){
+  clearTimeout(retryTimer);
+  if (cur !== i) { urlIdx = 0; retries = 0; }
+  cur = i; wantPlay = true;
+  const s = ST[i];
+  store.set("radio.last", s.id);
+  cards.forEach((c,j)=>c.classList.toggle("on", j===i));
+  $("#dimSt").textContent = s.name;
+  setStatus("Conectando con " + s.name + "…");
+  au.src = s.urls[urlIdx];
+  au.play().catch(e => {
+    if (e.name === "NotAllowedError") setStatus("Presiona OK/Enter para empezar");
+    else if (e.name === "NotSupportedError") setStatus("Este visor bloquea el audio: abre el archivo en Chrome o Safari");
+  });
+}
+function stop(){
+  wantPlay = false; clearTimeout(retryTimer);
+  au.pause(); au.removeAttribute("src"); au.load();
+  cards.forEach(c=>c.classList.remove("on")); cur = -1;
+  setStatus("Detenido");
+}
+function retry(){
+  if (!wantPlay || cur < 0) return;
+  if (location.protocol !== "file:" && location.protocol !== "https:" && location.protocol !== "http:") { setStatus("Este visor bloquea el audio: abre el archivo en Chrome o Safari"); return; }
+  const s = ST[cur];
+  urlIdx = (urlIdx + 1) % s.urls.length;
+  retries++;
+  const wait = Math.min(30, 2 * retries);
+  setStatus("Se cayó la señal de " + s.name + ". Reintentando en " + wait + " s…");
+  retryTimer = setTimeout(() => play(cur), wait * 1000);
+}
+
+au.addEventListener("playing", () => { retries = 0; setStatus("Sonando: " + ST[cur].name); });
+au.addEventListener("waiting", () => { if (wantPlay) setStatus("Cargando " + ST[cur].name + "…"); });
+au.addEventListener("error", retry);
+au.addEventListener("ended", retry);
+au.addEventListener("stalled", () => { clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (wantPlay && au.paused === false && au.readyState < 3) retry(); }, 15000); });
+
+const vol = $("#vol");
+vol.value = store.get("radio.vol") || 80; au.volume = vol.value / 100;
+vol.addEventListener("input", () => { au.volume = vol.value / 100; store.set("radio.vol", vol.value); });
+
+cards.forEach((c,i) => c.addEventListener("click", () => { select(i); play(i); }));
+$("#stop").addEventListener("click", stop);
+const dim = $("#dim");
+const toggleDim = on => dim.classList.toggle("on", on ?? !dim.classList.contains("on"));
+$("#dimBtn").addEventListener("click", () => toggleDim(true));
+dim.addEventListener("click", () => toggleDim(false));
+
+document.addEventListener("keydown", e => {
+  if (dim.classList.contains("on")) { toggleDim(false); e.preventDefault(); return; }
+  if (e.target === vol) return;
+  const k = e.key;
+  if (k === "ArrowRight" || k === "ArrowDown") { select(sel + 1); e.preventDefault(); }
+  else if (k === "ArrowLeft" || k === "ArrowUp") { select(sel - 1); e.preventDefault(); }
+  else if (k === "Enter" || k === " ") { play(sel); e.preventDefault(); }
+  else if (k === "d" || k === "D") toggleDim(true);
+  else if (k === "s" || k === "S" || k === "MediaStop") stop();
+  else if (k === "MediaPlayPause") { cur >= 0 && !au.paused ? stop() : play(sel); }
+});
+
+function tick(){
+  const d = new Date();
+  const t = d.toLocaleTimeString("es-CO", {hour:"numeric", minute:"2-digit"});
+  $("#clock").textContent = t; $("#dimClock").textContent = t;
+  $("#date").textContent = d.toLocaleDateString("es-CO", {weekday:"long", day:"numeric", month:"long"});
+}
+tick(); setInterval(tick, 10000);
+select(sel);
+setStatus("Lista. Última emisora: " + ST[sel].name + " — presiona OK/Enter");
+}
+</script>
+</body>
