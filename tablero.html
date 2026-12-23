@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Tablero</title>
+<style>
+:root{--bg:#0e1116;--card:#171c24;--ink:#f2f4f7;--mut:#9aa4b2;--acc:#ffb400}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+main{height:100vh;padding:2.2vh 1.6vw;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:1.6vh 1.2vw}
+.t{border-radius:16px;padding:1.6vh 1.2vw;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.lbl{font-size:clamp(12px,1.25vw,18px);color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.big{font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.chart{flex:1;margin-top:.8vh;border-radius:10px;overflow:hidden}
+.chart iframe,.chart>div{width:100%!important;height:100%!important;border:0}
+.st{all:unset;cursor:pointer;flex:1;height:44px;border-radius:12px;background:#24304a;color:#fff;font-weight:800;text-align:center;line-height:44px;font-size:15px}
+.st.on{background:#d4202b}.st:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{font-size:11px;color:#7d8899}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="t" style="background:#171c24;justify-content:space-between">
+    <div class="lbl"><span id="date">—</span><span id="wx">—</span></div>
+    <div class="big" id="clock" style="font-size:clamp(56px,9vw,150px)">--:--</div>
+    <div class="lbl"><span id="ny">Bogotá = Nueva York</span><span id="rain"></span></div>
+  </section>
+
+  <section class="t" style="background:#17150d;padding-bottom:1vh">
+    <div class="lbl" style="color:#c9b98a"><span>Oro XAU/USD · Heikin Ashi 1m</span><span>FOREX.com</span></div>
+    <div class="chart" id="gold"></div>
+  </section>
+
+  <section class="t" style="background:#101726;padding-bottom:1vh">
+    <div class="lbl" style="color:#9fb1d1"><span>Nasdaq 100 · Heikin Ashi 1m</span><span>FOREX.com</span></div>
+    <div class="chart" id="nas"></div>
+  </section>
+
+  <section class="t" style="background:#171c24">
+    <div class="lbl"><span>Dólar en pesos colombianos</span></div>
+    <div class="chart" id="cop" style="flex:0 0 auto;height:min(13vh,110px)"></div>
+    <div style="margin-top:auto;font-size:clamp(12px,1.1vw,16px);color:var(--mut)">Si el número <b style="color:#6fd39a">baja</b>, el peso se fortalece; si <b style="color:#ff8f8f">sube</b>, se debilita.</div>
+  </section>
+
+  <section class="t" style="background:#2a1414">
+    <div class="lbl" style="color:#e6a9a9"><span>Noticias EE. UU. · impacto alto</span><span>hora local</span></div>
+    <div class="chart" id="cal"></div>
+  </section>
+
+  <section class="t" style="background:#171c24;justify-content:space-between">
+    <div class="lbl"><span>Radio</span><span class="note" id="status">Elige una emisora</span></div>
+    <div class="big" id="now" style="font-size:clamp(20px,2.4vw,36px)">—</div>
+    <div style="display:flex;gap:8px">
+      <button class="st" data-i="0">W</button>
+      <button class="st" data-i="1">Blu</button>
+      <button class="st" data-i="2">Caracol</button>
+    </div>
+    <div class="note">Precios: TradingView (datos orientativos) · Clima: Open-Meteo</div>
+  </section>
+</main>
+<audio id="au" preload="none"></audio>
+
+<script>
+{
+/* ---------- Radio ---------- */
+const ST = [
+  {id:"w", name:"W Radio", urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/WRADIO_ZR.mp3","https://playerservices.streamtheworld.com/api/livestream-redirect/WRADIOAAC_RW.aac"]},
+  {id:"blu", name:"Blu Radio", urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/BLURADIO.mp3","https://playerservices.streamtheworld.com/api/livestream-redirect/BLURADIO_LD.mp3"]},
+  {id:"caracol", name:"Caracol Radio", urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/CARACOL_RADIOAAC.aac","https://playerservices.streamtheworld.com/api/livestream-redirect/CARACOL_RADIO.mp3"]}
+];
+const $ = s => document.querySelector(s);
+const au = $("#au"), btns = [...document.querySelectorAll(".st")];
+const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+let sel = Math.max(0, ST.findIndex(s => s.id === store.get("radio.last"))), cur = -1, urlIdx = 0, retries = 0, timer = null, want = false;
+const status = t => $("#status").textContent = t;
+function select(i){ sel = (i + ST.length) % ST.length; btns[sel].focus(); }
+function play(i){
+  clearTimeout(timer); if (cur !== i) { urlIdx = 0; retries = 0; }
+  cur = i; want = true; store.set("radio.last", ST[i].id);
+  btns.forEach((b,j) => b.classList.toggle("on", j === i));
+  $("#now").textContent = ST[i].name; status("Conectando…");
+  au.src = ST[i].urls[urlIdx];
+  au.play().catch(e => { if (e.name === "NotAllowedError") status("Presiona OK para escuchar"); });
+}
+function retry(){
+  if (!want || cur < 0) return;
+  urlIdx = (urlIdx + 1) % ST[cur].urls.length; retries++;
+  const w = Math.min(30, 2 * retries); status("Reconectando en " + w + " s");
+  timer = setTimeout(() => play(cur), w * 1000);
+}
+au.addEventListener("playing", () => { retries = 0; status("● en vivo"); });
+au.addEventListener("error", retry); au.addEventListener("ended", retry);
+btns.forEach((b,i) => b.addEventListener("click", () => { select(i); play(i); }));
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") { select(sel + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { select(sel - 1); e.preventDefault(); }
+});
+$("#now").textContent = ST[sel].name; select(sel);
+
+/* ---------- Reloj ---------- */
+function tick(){
+  const d = new Date();
+  const hm = tz => d.toLocaleTimeString("es-CO", {hour:"numeric", minute:"2-digit", timeZone: tz});
+  $("#clock").textContent = hm("America/Bogota").replace(/\s?[ap]\.?\s?m\.?/i, "");
+  $("#date").textContent = d.toLocaleDateString("es-CO", {weekday:"long", day:"numeric", month:"short", timeZone:"America/Bogota"});
+  const ny = hm("America/New_York");
+  $("#ny").textContent = ny === hm("America/Bogota") ? "Bogotá = Nueva York" : "Nueva York " + ny;
+}
+tick(); setInterval(tick, 10000);
+
+/* ---------- Clima (Open-Meteo, Villavicencio) ---------- */
+const WX = {0:"Despejado",1:"Casi despejado",2:"Parcialmente nublado",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna",53:"Llovizna",55:"Llovizna",61:"Lluvia",63:"Lluvia",65:"Lluvia fuerte",80:"Chubascos",81:"Chubascos",82:"Chubascos fuertes",95:"Tormenta",96:"Tormenta",99:"Tormenta"};
+async function weather(){
+  try {
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=4.142&longitude=-73.626&current=temperature_2m,weather_code&hourly=precipitation_probability&forecast_hours=12&timezone=America%2FBogota");
+    const j = await r.json();
+    $("#wx").textContent = Math.round(j.current.temperature_2m) + "°C · " + (WX[j.current.weather_code] || "");
+    const p = j.hourly.precipitation_probability, t = j.hourly.time;
+    const k = p.findIndex(v => v >= 50);
+    $("#rain").textContent = k >= 0 ? "Lluvia probable " + new Date(t[k]).toLocaleTimeString("es-CO",{hour:"numeric"}) : "Sin lluvia próximas horas";
+  } catch (e) { $("#wx").textContent = "Villavicencio"; }
+}
+weather(); setInterval(weather, 30 * 60 * 1000);
+
+/* ---------- TradingView ---------- */
+function tv(id, script, cfg){
+  const box = document.getElementById(id);
+  box.innerHTML = '<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
+  const s = document.createElement("script");
+  s.src = "https://s3.tradingview.com/external-embedding/" + script; s.async = true;
+  s.textContent = JSON.stringify(cfg);
+  box.firstChild.appendChild(s);
+}
+const chart = (sym, bg) => ({autosize:true, symbol:sym, interval:"1", timezone:"America/New_York", theme:"dark", style:"8", locale:"es",
+  hide_top_toolbar:true, hide_side_toolbar:true, hide_legend:false, hide_volume:true, allow_symbol_change:false, save_image:false, calendar:false,
+  backgroundColor:bg, gridColor:"rgba(255,255,255,0.04)", support_host:"https://www.tradingview.com"});
+tv("gold", "embed-widget-advanced-chart.js", chart("FOREXCOM:XAUUSD", "rgba(23,21,13,1)"));
+tv("nas", "embed-widget-advanced-chart.js", chart("FOREXCOM:NSXUSD", "rgba(16,23,38,1)"));
+tv("cop", "embed-widget-single-quote.js", {symbol:"FX_IDC:USDCOP", width:"100%", isTransparent:true, colorTheme:"dark", locale:"es"});
+tv("cal", "embed-widget-events.js", {colorTheme:"dark", isTransparent:true, width:"100%", height:"100%", locale:"es", importanceFilter:"0,1", countryFilter:"us"});
+}
+</script>
+</body>
+</html>
