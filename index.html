@@ -90,7 +90,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Sego
   <div id="radio">
     <div id="btns"></div>
     <span id="status">Lista</span>
-    <span id="help">◀ ▶ elegir · OK escuchar · S detener · D pantalla oscura</span>
+    <span id="help">◀ ▶ elegir · OK escuchar · F pantalla completa · S detener · D pantalla oscura</span>
   </div>
 </div>
 <div id="dim"><div id="dimClock"></div><div id="dimSt"></div></div>
@@ -247,6 +247,17 @@ document.addEventListener("keydown",function(e){
   else if(k==="s"||k==="S"||k==="MediaStop") stop();
   else if(k==="MediaPlayPause"){ if(cur>=0&&!au.paused) stop(); else play(sel); }
 });
+
+/* ---------- pantalla completa ---------- */
+var fsTried=false;
+function isFs(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+function goFs(){ var el=document.documentElement, f=el.requestFullscreen||el.webkitRequestFullscreen||el.webkitRequestFullScreen;
+  if(f && !isFs()){ try{ var r=f.call(el); if(r&&r.catch) r.catch(function(){}); }catch(e){} } }
+function exitFs(){ var f=document.exitFullscreen||document.webkitExitFullscreen; if(f && isFs()){ try{ var r=f.call(document); if(r&&r.catch) r.catch(function(){}); }catch(e){} } }
+function firstFs(){ if(!fsTried){ fsTried=true; goFs(); } }
+document.addEventListener("keydown",function(e){ if(e.key==="f"||e.key==="F"){ isFs()?exitFs():goFs(); e.preventDefault(); } else firstFs(); }, true);
+document.addEventListener("click",firstFs,true);
+document.addEventListener("fullscreenchange",fit); document.addEventListener("webkitfullscreenchange",fit);
 
 /* ---------- arranque ---------- */
 select(sel); setStatus("Lista · última emisora: "+ST[sel].name+" · presiona OK");
