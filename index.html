@@ -1,161 +1,260 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mi Radio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Mi Radio · El cielo</title>
 <style>
-:root{--bg:#0e1116;--card:#171c24;--ink:#f2f4f7;--mut:#9aa4b2;--acc:#ffb400}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{display:flex;justify-content:space-between;align-items:baseline;padding:4vh 5vw 2vh}
-h1{margin:0;font-weight:800;font-size:clamp(28px,4vw,52px);line-height:1.05}
-#clock{font-size:clamp(28px,4.5vw,64px);font-weight:600;font-variant-numeric:tabular-nums}
-#date{color:var(--mut);font-size:clamp(14px,1.4vw,20px);text-align:right}
-main{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw;padding:2vh 5vw;align-items:stretch}
-.st{all:unset;cursor:pointer;background:var(--card);border-radius:22px;padding:4vh 2vw;display:flex;flex-direction:column;justify-content:space-between;gap:2vh;border:4px solid transparent;transition:transform .15s,border-color .15s;position:relative}
-.st:focus-visible,.st.sel{border-color:#fff;transform:scale(1.03)}
-.logo{width:clamp(64px,9vw,140px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(26px,3.6vw,56px);color:#fff}
-.name{font-size:clamp(22px,2.8vw,42px);font-weight:800}
-.show{color:var(--mut);font-size:clamp(14px,1.3vw,20px)}
-.live{display:none;align-items:center;gap:10px;font-weight:600;color:var(--acc);font-size:clamp(14px,1.4vw,22px)}
-.st.on .live{display:flex}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:p 1.4s infinite}
-@keyframes p{50%{opacity:.25}}
-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:2vh 5vw 4vh;color:var(--mut);font-size:clamp(13px,1.2vw,18px)}
-#status{color:var(--ink);font-weight:600}
-.btn{all:unset;cursor:pointer;padding:10px 18px;border-radius:12px;background:var(--card);color:var(--ink);min-height:24px}
-.btn:focus-visible{outline:3px solid #fff}
-#vol{accent-color:var(--acc);width:160px}
-#dim{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;cursor:pointer}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#fff}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden}
+#sky{position:absolute;left:0;top:0}
+.lbl{font-size:15px;letter-spacing:4px;text-transform:uppercase;opacity:.8}
+#clock{font-size:150px;font-weight:200;line-height:1;margin-top:6px;letter-spacing:-3px}
+#date{font-size:24px;margin-top:6px;opacity:.9}
+#now{font-size:26px;margin-top:16px}
+#now b{font-weight:600}
+.glass{background:rgba(10,12,35,.42);border:1px solid rgba(255,255,255,.14);border-radius:22px}
+#ground{position:absolute;left:40px;right:40px;top:452px;height:168px;display:grid;grid-template-columns:1fr 290px 290px;grid-column-gap:16px}
+#usd{padding:16px 22px;box-sizing:border-box}
+#usdVal{font-size:46px;font-weight:300;margin-top:6px;font-variant-numeric:tabular-nums;transition:color .6s}
+#usdChg{font-size:17px;margin-top:4px}
+#usdSub{font-size:12px;opacity:.7;margin-top:6px;line-height:1.45}
+#fc{padding:14px 20px;box-sizing:border-box}
+#fcSum{font-size:19px;font-weight:600;margin-bottom:6px}
+#days{padding:14px 20px;box-sizing:border-box}
+#hours{display:grid;grid-template-columns:repeat(8,1fr);grid-column-gap:8px}
+.h{text-align:center;font-size:14px}
+.h .t{opacity:.75}
+.h .bar{height:40px;width:12px;margin:6px auto;border-radius:6px;background:rgba(255,255,255,.15);position:relative;overflow:hidden}
+.h .bar i{position:absolute;left:0;right:0;bottom:0;background:#6cc4ff;border-radius:6px}
+.h .p{font-weight:600}
+.d{display:grid;grid-template-columns:86px 1fr 64px;align-items:center;font-size:16px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.d .r{color:#8fd3ff;text-align:right}
+#radio{position:absolute;left:40px;right:40px;bottom:26px;height:64px;display:flex;align-items:center}
+.st{font:inherit;font-size:19px;font-weight:600;color:#fff;background:rgba(10,12,35,.42);border:2px solid rgba(255,255,255,.18);border-radius:40px;padding:12px 26px;margin-right:12px;cursor:pointer;outline:none}
+.st.sel{border-color:#fff}
+.st.on{background:var(--c);border-color:var(--c)}
+.st.on.sel{border-color:#fff}
+#status{margin-left:14px;font-size:16px;opacity:.85}
+#help{margin-left:auto;font-size:13px;opacity:.6}
+#sunTxt,#moonTxt{position:absolute;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.6);white-space:nowrap}
+#dim{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;color:#555;cursor:pointer}
 #dim.on{display:flex}
-#dimClock{font-size:clamp(60px,12vw,180px);font-weight:600;color:#3a3f47;font-variant-numeric:tabular-nums}
-#dimSt{color:#3a3f47;font-size:clamp(18px,2.4vw,34px)}
-@media(max-width:700px){main{grid-template-columns:1fr;overflow:auto}.st{flex-direction:row;align-items:center;padding:16px}body{overflow:auto}}
+#dimClock{font-size:120px;font-weight:200}
 </style>
 </head>
 <body>
-<header>
-  <h1>Mi Radio</h1>
-  <div><div id="clock">--:--</div><div id="date"></div></div>
-</header>
-<main id="grid"></main>
-<footer>
-  <span>Estado: <span id="status">Elige una emisora</span></span>
-  <span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-    <label for="vol">Volumen</label><input id="vol" type="range" min="0" max="100" step="1" value="80">
-    <button class="btn" id="stop">Detener</button>
-    <button class="btn" id="dimBtn">Pantalla oscura</button>
-  </span>
-  <span>← → elegir · OK/Enter escuchar · D pantalla oscura</span>
-</footer>
-<div id="dim" title="Toca o presiona una tecla para volver"><div id="dimClock"></div><div id="dimSt"></div></div>
+<div id="stage">
+  <svg id="sky" width="1280" height="720" viewBox="0 0 1280 720">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop id="s0" offset="0" stop-color="#0b1640"/>
+        <stop id="s1" offset=".55" stop-color="#4a3c8c"/>
+        <stop id="s2" offset="1" stop-color="#ffd08a"/>
+      </linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+      <linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#g)"/>
+    <g id="stars"></g>
+    <path d="M600 430 Q915 -90 1230 430" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 9"/>
+    <g id="moon"><circle id="moonDark" r="26" fill="rgba(20,24,60,.85)"/><path id="moonLit" fill="#f3f0e6"/></g>
+    <g id="sun"><circle r="70" fill="url(#glow)"/><circle r="28" fill="#ffe2a0"/></g>
+    <path id="land" d="M0 440 L140 428 L300 436 L480 424 L700 434 L900 422 L1080 432 L1280 424 L1280 720 L0 720Z" fill="#120e1e"/>
+    <g fill="#141022">
+      <rect x="90" y="346" width="5" height="90"/><path d="M92 346 l-40 14 l38 -6 l-30 26 l34 -22 l2 0 l34 22 l-30 -26 l38 6z"/>
+      <rect x="150" y="368" width="4" height="66"/><path d="M152 368 l-30 10 l28 -4 l-22 20 l25 -17 l25 17 l-22 -20 l28 4z"/>
+    </g>
+    
+  </svg>
+  <div id="sunTxt"></div><div id="moonTxt"></div>
+
+  <div style="position:absolute;left:52px;top:44px">
+    <div class="lbl">El cielo sobre Villavicencio</div>
+    <div id="clock">--:--</div>
+    <div id="date"></div>
+    <div id="now">Cargando el clima…</div>
+  </div>
+
+  <div id="ground">
+  <div id="fc" class="glass"><div id="fcSum">Pronóstico</div><div id="hours"></div></div>
+  <div id="days" class="glass"></div>
+  <div id="usd" class="glass">
+    <div class="lbl">Dólar en pesos</div>
+    <div id="usdVal">—</div>
+    <div id="usdChg"></div>
+    <div id="usdSub">Conectando…</div>
+  </div>
+  </div>
+
+  <div id="radio">
+    <div id="btns"></div>
+    <span id="status">Lista</span>
+    <span id="help">◀ ▶ elegir · OK escuchar · S detener · D pantalla oscura</span>
+  </div>
+</div>
+<div id="dim"><div id="dimClock"></div><div id="dimSt"></div></div>
 <audio id="au" preload="none"></audio>
+
 <script>
-{
-const ST = [
-  {id:"w", name:"W Radio", show:"6AM W · La W", color:"#d4202b", mark:"W",
-   urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/WRADIO_ZR.mp3",
-         "https://playerservices.streamtheworld.com/api/livestream-redirect/WRADIOAAC_RW.aac"]},
-  {id:"blu", name:"Blu Radio", show:"Mañanas Blu · BLU Nacional", color:"#1a5fd1", mark:"blu",
-   urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/BLURADIO.mp3",
-         "https://playerservices.streamtheworld.com/api/livestream-redirect/BLURADIO_LD.mp3"]},
-  {id:"caracol", name:"Caracol Radio", show:"6AM Hoy por Hoy", color:"#e8a400", mark:"C",
-   urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/CARACOL_RADIOAAC.aac",
-         "https://playerservices.streamtheworld.com/api/livestream-redirect/CARACOL_RADIO.mp3"]}
-];
-const $ = s => document.querySelector(s);
-const au = $("#au"), grid = $("#grid"), status = $("#status");
-const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+var store = { get:function(k){try{return localStorage.getItem(k)}catch(e){return null}}, set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+var LAT = 4.142, LON = -73.626, TZ = "America/Bogota";
 
-grid.innerHTML = ST.map((s,i) => `
-  <button class="st" data-i="${i}" id="st-${s.id}">
-    <div class="logo" style="background:${s.color}">${s.mark}</div>
-    <div><div class="name">${s.name}</div><div class="show">${s.show}</div></div>
-    <div class="live"><span class="dot"></span>En vivo</div>
-  </button>`).join("");
-const cards = [...grid.querySelectorAll(".st")];
+/* ---------- escala al tamaño del televisor ---------- */
+function fit(){ var s = Math.min(innerWidth/1280, innerHeight/720); var st=$("#stage"); st.style.transform="scale("+s+")"; st.style.left=((innerWidth-1280*s)/2)+"px"; st.style.top=((innerHeight-720*s)/2)+"px"; }
+addEventListener("resize", fit); fit();
 
-let sel = Math.max(0, ST.findIndex(s => s.id === store.get("radio.last")));
-let cur = -1, urlIdx = 0, retries = 0, retryTimer = null, wantPlay = false;
+/* ---------- estrellas ---------- */
+(function(){ var g=$("#stars"), h="", seed=7; function r(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+  for(var i=0;i<140;i++){ h+='<circle cx="'+(r()*1280).toFixed(0)+'" cy="'+(r()*430).toFixed(0)+'" r="'+(r()<.15?1.6:r()<.5?1.1:.7)+'" fill="#fff" opacity="'+(0.3+r()*0.7).toFixed(2)+'"/>'; }
+  g.innerHTML=h; })();
 
-function select(i){ sel = (i + ST.length) % ST.length; cards.forEach((c,j)=>c.classList.toggle("sel", j===sel)); cards[sel].focus(); }
-function setStatus(t){ status.textContent = t; }
+/* ---------- utilidades de tiempo ---------- */
+function hm(d){ return d.toLocaleTimeString("es-CO",{hour:"numeric",minute:"2-digit",timeZone:TZ}).replace(/\s?a\.\s?m\./," a. m.").replace(/\s?p\.\s?m\./," p. m."); }
+function hourOnly(d){ var h=+d.toLocaleString("en-US",{hour:"numeric",hour12:false,timeZone:TZ})%24; return (h===0?12:h>12?h-12:h)+(h<12?" a. m.":" p. m."); }
+function fmt(n,dec){ return n.toLocaleString("es-CO",{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
 
-function play(i){
-  clearTimeout(retryTimer);
-  if (cur !== i) { urlIdx = 0; retries = 0; }
-  cur = i; wantPlay = true;
-  const s = ST[i];
-  store.set("radio.last", s.id);
-  cards.forEach((c,j)=>c.classList.toggle("on", j===i));
-  $("#dimSt").textContent = s.name;
-  setStatus("Conectando con " + s.name + "…");
-  au.src = s.urls[urlIdx];
-  au.play().catch(e => {
-    if (e.name === "NotAllowedError") setStatus("Presiona OK/Enter para empezar");
-    else if (e.name === "NotSupportedError") setStatus("Este visor bloquea el audio: abre el archivo en Chrome o Safari");
+/* ---------- cielo: sol, luna y colores ---------- */
+var sunrise=null, sunset=null;
+function arcPt(f){ var t=f; var x=600+t*630; var y=(1-t)*(1-t)*430+2*(1-t)*t*(-90)+t*t*430; return [x,y]; }
+function mix(a,b,t){ var pa=[parseInt(a.substr(1,2),16),parseInt(a.substr(3,2),16),parseInt(a.substr(5,2),16)], pb=[parseInt(b.substr(1,2),16),parseInt(b.substr(3,2),16),parseInt(b.substr(5,2),16)];
+  return "#"+pa.map(function(v,i){ var c=Math.round(v+(pb[i]-v)*t).toString(16); return c.length<2?"0"+c:c; }).join(""); }
+var KEYS=[ // altura del sol -> colores (arriba, medio, abajo)
+  [-0.35,["#050a24","#0b1640","#1b2350"]],
+  [-0.08,["#0b1640","#2c2a6e","#5a3c7c"]],
+  [ 0.04,["#2a3070","#8a5a9c","#ffb36b"]],
+  [ 0.18,["#3a6ac0","#7fb0e8","#ffd9a0"]],
+  [ 0.45,["#2f7fd4","#69b2ee","#bfe3fb"]],
+  [ 1.00,["#2a74cc","#5aa8ea","#b4ddfa"]]];
+function skyColors(a){ if(a<=KEYS[0][0]) return KEYS[0][1]; for(var i=1;i<KEYS.length;i++){ if(a<=KEYS[i][0]){ var t=(a-KEYS[i-1][0])/(KEYS[i][0]-KEYS[i-1][0]); return [0,1,2].map(function(j){return mix(KEYS[i-1][1][j],KEYS[i][1][j],t);}); } } return KEYS[KEYS.length-1][1]; }
+
+var SYN=29.530588853, NEW0=Date.UTC(2000,0,6,18,14);
+function moonAge(d){ var a=((d-NEW0)/864e5)%SYN; return a<0?a+SYN:a; }
+function moonName(p){ if(p<0.03||p>0.97) return "Luna nueva"; if(p<0.22) return "Luna creciente"; if(p<0.28) return "Cuarto creciente"; if(p<0.47) return "Gibosa creciente"; if(p<0.53) return "Luna llena"; if(p<0.72) return "Gibosa menguante"; if(p<0.78) return "Cuarto menguante"; return "Luna menguante"; }
+function moonPath(p,r){ var c=Math.cos(2*Math.PI*p), rx=Math.abs(c)*r, wax=p<0.5;
+  var outer=wax?1:0, inner = wax ? (c>0?0:1) : (c>0?1:0);
+  return "M0 "+(-r)+" A"+r+" "+r+" 0 0 "+outer+" 0 "+r+" A"+rx.toFixed(2)+" "+r+" 0 0 "+inner+" 0 "+(-r)+"Z"; }
+
+function drawSky(){
+  var now=new Date(), sr=sunrise, ss=sunset;
+  if(!sr){ var b=new Date(now); sr=new Date(b.setHours(6,0,0,0)); ss=new Date(new Date(now).setHours(18,0,0,0)); }
+  var day=ss-sr, f=(now-sr)/day, alt;
+  if(f>=0&&f<=1) alt=Math.sin(Math.PI*f); else { var dist=f<0? -f : f-1; alt=-Math.min(0.35, dist*day/864e5*2.2); }
+  var c=skyColors(alt); $("#s0").setAttribute("stop-color",c[0]); $("#s1").setAttribute("stop-color",c[1]); $("#s2").setAttribute("stop-color",c[2]);
+  $("#stars").setAttribute("opacity", Math.max(0,Math.min(1,(-alt+0.02)*6)).toFixed(2));
+  var sun=$("#sun"), st=$("#sunTxt");
+  if(f>=-0.03&&f<=1.03){ var p=arcPt(Math.max(0,Math.min(1,f))); sun.setAttribute("transform","translate("+p[0]+","+p[1]+")"); sun.style.display="";
+    st.style.display=""; st.style.left=(p[0]>980? p[0]-300 : p[0]+42)+"px"; st.style.top=(Math.min(p[1],400)-10)+"px";
+    st.textContent = f<0.5 ? "Salió a las "+hm(sr)+" · se oculta "+hm(ss) : "Se oculta a las "+hm(ss);
+  } else { sun.style.display="none"; st.style.display="none"; }
+  // luna: transita unas 0,84 h más tarde cada día respecto al sol
+  var age=moonAge(now), ph=age/SYN, noon=new Date((+sr + +ss)/2), transit=+noon + ph*24.84*36e5;
+  var best=null, rise=null; [-1,0,1,2].forEach(function(k){ var tt=transit+k*24.84*36e5, r0=tt-6.2*36e5, fm=(now-r0)/(12.4*36e5); if(fm>=-0.02&&fm<=1.02) best=Math.max(0,Math.min(1,fm)); if(r0>now && (rise===null||r0<rise)) rise=r0; });
+  var mg=$("#moon"), mt=$("#moonTxt"), name=moonName(ph);
+  $("#moonLit").setAttribute("d", moonPath(ph,26));
+  if(best!==null && !(ph<0.03||ph>0.97)){ var q=arcPt(best); mg.setAttribute("transform","translate("+q[0]+","+q[1]+")"); mg.style.display=""; mt.style.display=""; mt.style.left=(q[0]-60)+"px"; mt.style.top=(q[1]+38)+"px"; mt.style.width="120px"; mt.style.textAlign="center"; mt.textContent=name; }
+  else { mg.setAttribute("transform","translate(1200,70)"); mg.style.display=""; mt.style.display=""; mt.style.left="890px"; mt.style.top="60px"; mt.style.textAlign="right"; mt.style.width="280px"; mt.textContent=name+(rise?" · sale hacia las "+hourOnly(new Date(rise)):""); }
+}
+
+/* ---------- reloj ---------- */
+function tick(){ var d=new Date(); var t=d.toLocaleTimeString("es-CO",{hour:"numeric",minute:"2-digit",timeZone:TZ}).replace(/\s?[ap]\.\s?m\./,"");
+  $("#clock").textContent=t; $("#dimClock").textContent=t;
+  var ds=d.toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long",timeZone:TZ}).replace(",",""); $("#date").textContent=ds.charAt(0).toUpperCase()+ds.slice(1);
+  drawSky(); }
+
+/* ---------- clima (Open-Meteo, gratis, sin clave) ---------- */
+var WMO={0:"Despejado",1:"Casi despejado",2:"Parcialmente nublado",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna",53:"Llovizna",55:"Llovizna fuerte",61:"Lluvia débil",63:"Lluvia",65:"Lluvia fuerte",80:"Aguacero",81:"Aguaceros",82:"Aguacero fuerte",95:"Tormenta",96:"Tormenta",99:"Tormenta"};
+function loadWeather(){
+  var u="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=America%2FBogota&forecast_days=4";
+  fetch(u).then(function(r){return r.json();}).then(function(w){
+    var cur=w.current; $("#now").innerHTML="<b>"+Math.round(cur.temperature_2m)+"°C</b> · "+(WMO[cur.weather_code]||"");
+    // horas: el string viene en hora local sin zona; Villavicencio es UTC-5 todo el año
+    function loc(s){ return new Date(s+":00-05:00"); }
+    sunrise=loc(w.daily.sunrise[0]); sunset=loc(w.daily.sunset[0]);
+    var now=Date.now(), idx=0; while(idx<w.hourly.time.length-1 && loc(w.hourly.time[idx+1])<=now) idx++;
+    var h="", first=null;
+    for(var i=idx;i<idx+24 && i<w.hourly.time.length;i++){ var pp=w.hourly.precipitation_probability[i]; if(first===null && pp>=50) first=i; }
+    for(var j=0;j<8;j++){ var k=idx+j*2; if(k>=w.hourly.time.length) break; var p=w.hourly.precipitation_probability[k]||0;
+      h+='<div class="h"><div class="t">'+(j===0?"Ahora":hourOnly(loc(w.hourly.time[k])))+'</div><div class="bar"><i style="height:'+p+'%"></i></div><div class="p">'+p+' %</div><div class="t">'+Math.round(w.hourly.temperature_2m[k])+'°</div></div>'; }
+    $("#hours").innerHTML=h;
+    $("#fcSum").textContent = first===null ? "Sin lluvia a la vista en las próximas 24 horas" : (first===idx ? "Probable lluvia ahora" : "Lluvia probable desde las "+hourOnly(loc(w.hourly.time[first])));
+    var names=["Hoy","Mañana"], dh="";
+    for(var d=0; d<3 && d<w.daily.time.length; d++){ var dn = d<2 ? names[d] : new Date(w.daily.time[d]+"T12:00:00-05:00").toLocaleDateString("es-CO",{weekday:"long",timeZone:TZ});
+      dh+='<div class="d"><span style="text-transform:capitalize">'+dn+'</span><span>'+Math.round(w.daily.temperature_2m_max[d])+'° / '+Math.round(w.daily.temperature_2m_min[d])+'°</span><span class="r">☂ '+(w.daily.precipitation_probability_max[d]||0)+' %</span></div>'; }
+    $("#days").innerHTML=dh; drawSky();
+  }).catch(function(){ $("#now").textContent="Clima no disponible por ahora"; });
+}
+
+/* ---------- dólar en pesos ---------- */
+var trm=null, last=null;
+function loadTRM(){
+  fetch("https://www.datos.gov.co/resource/32sa-8pi3.json?$order=vigenciadesde%20DESC&$limit=1").then(function(r){return r.json();})
+   .then(function(a){ if(a&&a[0]){ trm=parseFloat(a[0].valor); showUsd(); } }).catch(function(){});
+}
+function showUsd(src){
+  var v=last, el=$("#usdVal");
+  if(v===null && trm!==null){ el.textContent="$"+fmt(trm,2); $("#usdChg").textContent=""; $("#usdSub").textContent="TRM oficial de hoy (sin dato en vivo por ahora)"; return; }
+  if(v===null) return;
+  el.textContent="$"+fmt(v,2);
+  if(trm!==null){ var d=v-trm, up=d>=0; $("#usdChg").innerHTML='<span style="color:'+(up?"#ffb3a8":"#a8f0c0")+'">'+(up?"▲ ":"▼ ")+fmt(Math.abs(d),2)+'</span> frente a la TRM'; }
+  $("#usdSub").innerHTML=(trm!==null?"TRM oficial $"+fmt(trm,2)+"<br>":"")+"En vivo · actualizado "+hm(new Date())+(src?" · "+src:"");
+}
+function loadUsd(){
+  fetch("https://api.coinbase.com/v2/exchange-rates?currency=USD").then(function(r){return r.json();}).then(function(j){
+    var v=parseFloat(j.data.rates.COP); if(!(v>1000)) throw 0;
+    if(last!==null && v!==last){ var el=$("#usdVal"); el.style.color = v>last ? "#ffb3a8" : "#a8f0c0"; setTimeout(function(){el.style.color="";},1500); }
+    last=v; showUsd("Coinbase");
+  }).catch(function(){
+    fetch("https://open.er-api.com/v6/latest/USD").then(function(r){return r.json();}).then(function(j){ var v=j.rates&&j.rates.COP; if(v){ last=v; showUsd("ExchangeRate-API"); } }).catch(function(){ showUsd(); });
   });
 }
-function stop(){
-  wantPlay = false; clearTimeout(retryTimer);
-  au.pause(); au.removeAttribute("src"); au.load();
-  cards.forEach(c=>c.classList.remove("on")); cur = -1;
-  setStatus("Detenido");
-}
-function retry(){
-  if (!wantPlay || cur < 0) return;
-  if (location.protocol !== "file:" && location.protocol !== "https:" && location.protocol !== "http:") { setStatus("Este visor bloquea el audio: abre el archivo en Chrome o Safari"); return; }
-  const s = ST[cur];
-  urlIdx = (urlIdx + 1) % s.urls.length;
-  retries++;
-  const wait = Math.min(30, 2 * retries);
-  setStatus("Se cayó la señal de " + s.name + ". Reintentando en " + wait + " s…");
-  retryTimer = setTimeout(() => play(cur), wait * 1000);
-}
 
-au.addEventListener("playing", () => { retries = 0; setStatus("Sonando: " + ST[cur].name); });
-au.addEventListener("waiting", () => { if (wantPlay) setStatus("Cargando " + ST[cur].name + "…"); });
-au.addEventListener("error", retry);
-au.addEventListener("ended", retry);
-au.addEventListener("stalled", () => { clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (wantPlay && au.paused === false && au.readyState < 3) retry(); }, 15000); });
-
-const vol = $("#vol");
-vol.value = store.get("radio.vol") || 80; au.volume = vol.value / 100;
-vol.addEventListener("input", () => { au.volume = vol.value / 100; store.set("radio.vol", vol.value); });
-
-cards.forEach((c,i) => c.addEventListener("click", () => { select(i); play(i); }));
-$("#stop").addEventListener("click", stop);
-const dim = $("#dim");
-const toggleDim = on => dim.classList.toggle("on", on ?? !dim.classList.contains("on"));
-$("#dimBtn").addEventListener("click", () => toggleDim(true));
-dim.addEventListener("click", () => toggleDim(false));
-
-document.addEventListener("keydown", e => {
-  if (dim.classList.contains("on")) { toggleDim(false); e.preventDefault(); return; }
-  if (e.target === vol) return;
-  const k = e.key;
-  if (k === "ArrowRight" || k === "ArrowDown") { select(sel + 1); e.preventDefault(); }
-  else if (k === "ArrowLeft" || k === "ArrowUp") { select(sel - 1); e.preventDefault(); }
-  else if (k === "Enter" || k === " ") { play(sel); e.preventDefault(); }
-  else if (k === "d" || k === "D") toggleDim(true);
-  else if (k === "s" || k === "S" || k === "MediaStop") stop();
-  else if (k === "MediaPlayPause") { cur >= 0 && !au.paused ? stop() : play(sel); }
+/* ---------- radio (igual que antes) ---------- */
+var ST=[
+ {id:"w",name:"W Radio",color:"#d4202b",urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/WRADIO_ZR.mp3","https://playerservices.streamtheworld.com/api/livestream-redirect/WRADIOAAC_RW.aac"]},
+ {id:"blu",name:"Blu Radio",color:"#1a5fd1",urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/BLURADIO.mp3","https://playerservices.streamtheworld.com/api/livestream-redirect/BLURADIO_LD.mp3"]},
+ {id:"caracol",name:"Caracol",color:"#e8a400",urls:["https://playerservices.streamtheworld.com/api/livestream-redirect/CARACOL_RADIOAAC.aac","https://playerservices.streamtheworld.com/api/livestream-redirect/CARACOL_RADIO.mp3"]}];
+var au=$("#au"), status=$("#status");
+$("#btns").innerHTML=ST.map(function(s,i){ return '<button class="st" style="--c:'+s.color+'" data-i="'+i+'">'+s.name+'</button>'; }).join("");
+var btns=[].slice.call(document.querySelectorAll(".st"));
+var sel=Math.max(0,ST.map(function(s){return s.id;}).indexOf(store.get("radio.last"))), cur=-1, urlIdx=0, retries=0, retryTimer=null, wantPlay=false;
+au.volume=(+store.get("radio.vol")||80)/100;
+function select(i){ sel=(i+ST.length)%ST.length; btns.forEach(function(b,j){ b.classList.toggle("sel",j===sel); }); btns[sel].focus(); }
+function setStatus(t){ status.textContent=t; }
+function play(i){ clearTimeout(retryTimer); if(cur!==i){urlIdx=0;retries=0;} cur=i; wantPlay=true; var s=ST[i]; store.set("radio.last",s.id);
+  btns.forEach(function(b,j){ b.classList.toggle("on",j===i); }); $("#dimSt").textContent=s.name; setStatus("Conectando con "+s.name+"…");
+  au.src=s.urls[urlIdx]; var pr=au.play(); if(pr&&pr.catch) pr.catch(function(e){ if(e.name==="NotAllowedError") setStatus("Presiona OK para empezar"); }); }
+function stop(){ wantPlay=false; clearTimeout(retryTimer); au.pause(); au.removeAttribute("src"); au.load(); btns.forEach(function(b){b.classList.remove("on");}); cur=-1; setStatus("Detenido"); }
+function retry(){ if(!wantPlay||cur<0) return; var s=ST[cur]; urlIdx=(urlIdx+1)%s.urls.length; retries++; var wait=Math.min(30,2*retries);
+  setStatus("Se cayó la señal de "+s.name+". Reintentando en "+wait+" s…"); retryTimer=setTimeout(function(){ play(cur); }, wait*1000); }
+au.addEventListener("playing",function(){ retries=0; setStatus("Sonando: "+ST[cur].name); });
+au.addEventListener("waiting",function(){ if(wantPlay) setStatus("Cargando "+ST[cur].name+"…"); });
+au.addEventListener("error",retry); au.addEventListener("ended",retry);
+au.addEventListener("stalled",function(){ clearTimeout(retryTimer); retryTimer=setTimeout(function(){ if(wantPlay&&!au.paused&&au.readyState<3) retry(); },15000); });
+btns.forEach(function(b,i){ b.addEventListener("click",function(){ select(i); play(i); }); });
+var dim=$("#dim"); function toggleDim(on){ dim.classList.toggle("on", on===undefined ? !dim.classList.contains("on") : on); }
+dim.addEventListener("click",function(){ toggleDim(false); });
+document.addEventListener("keydown",function(e){
+  if(dim.classList.contains("on")){ toggleDim(false); e.preventDefault(); return; }
+  var k=e.key;
+  if(k==="ArrowRight"||k==="ArrowDown"){ select(sel+1); e.preventDefault(); }
+  else if(k==="ArrowLeft"||k==="ArrowUp"){ select(sel-1); e.preventDefault(); }
+  else if(k==="Enter"||k===" "){ play(sel); e.preventDefault(); }
+  else if(k==="d"||k==="D") toggleDim(true);
+  else if(k==="s"||k==="S"||k==="MediaStop") stop();
+  else if(k==="MediaPlayPause"){ if(cur>=0&&!au.paused) stop(); else play(sel); }
 });
 
-function tick(){
-  const d = new Date();
-  const t = d.toLocaleTimeString("es-CO", {hour:"numeric", minute:"2-digit"});
-  $("#clock").textContent = t; $("#dimClock").textContent = t;
-  $("#date").textContent = d.toLocaleDateString("es-CO", {weekday:"long", day:"numeric", month:"long"});
-}
-tick(); setInterval(tick, 10000);
-select(sel);
-setStatus("Lista. Última emisora: " + ST[sel].name + " — presiona OK/Enter");
-}
+/* ---------- arranque ---------- */
+select(sel); setStatus("Lista · última emisora: "+ST[sel].name+" · presiona OK");
+tick(); setInterval(tick,15000);
+loadWeather(); setInterval(loadWeather,30*60000);
+loadTRM(); setInterval(loadTRM,60*60000);
+loadUsd(); setInterval(loadUsd,60000);
+})();
 </script>
 </body>
+</html>
