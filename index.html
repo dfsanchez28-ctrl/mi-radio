@@ -11,10 +11,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Sego
 .lbl{font-size:15px;letter-spacing:4px;text-transform:uppercase;opacity:.8}
 #clock{font-size:150px;font-weight:200;line-height:1;margin-top:6px;letter-spacing:-3px}
 #date{font-size:24px;margin-top:6px;opacity:.9}
-#now{font-size:26px;margin-top:16px}
 #now b{font-weight:600}
 .glass{background:rgba(10,12,35,.42);border:1px solid rgba(255,255,255,.14);border-radius:22px}
-#ground{position:absolute;left:40px;right:40px;top:452px;height:168px;display:grid;grid-template-columns:1fr 290px 290px;grid-column-gap:16px}
+#ground{position:absolute;left:40px;right:40px;top:452px;height:168px;display:grid;grid-column-gap:16px}
 #usd{padding:16px 22px;box-sizing:border-box}
 #usdVal{font-size:46px;font-weight:300;margin-top:6px;font-variant-numeric:tabular-nums;transition:color .6s}
 #usdChg{font-size:17px;margin-top:4px}
@@ -35,12 +34,22 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Sego
 .st.sel{border-color:#fff}
 .st.on{background:var(--c);border-color:var(--c)}
 .st.on.sel{border-color:#fff}
-#status{margin-left:14px;font-size:16px;opacity:.85}
-#help{margin-left:auto;font-size:13px;opacity:.6}
+#btns{display:flex;flex-shrink:0}
+#status{margin-left:14px;font-size:16px;opacity:.85;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#help{margin-left:16px;font-size:13px;opacity:.6;max-width:300px;text-align:right}
 #sunTxt,#moonTxt{position:absolute;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.6);white-space:nowrap}
 #dim{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;color:#555;cursor:pointer}
 #dim.on{display:flex}
 #dimClock{font-size:120px;font-weight:200}
+#tempBox{position:absolute;right:56px;top:40px;text-align:right}
+#tempBig{font-size:120px;font-weight:200;line-height:1;letter-spacing:-2px}
+#tempTxt{font-size:28px;margin-top:4px;opacity:.92}
+.card{padding:18px 24px;box-sizing:border-box}
+.k{font-size:13px;letter-spacing:3px;text-transform:uppercase;opacity:.7}
+.big2{font-size:40px;font-weight:300}
+.mut{opacity:.7}
+.row{display:flex;align-items:center;justify-content:space-between}
+.col3{display:grid;grid-template-columns:repeat(3,1fr);grid-column-gap:14px}
 </style>
 </head>
 <body>
@@ -57,7 +66,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Sego
     </defs>
     <rect width="1280" height="720" fill="url(#g)"/>
     <g id="stars"></g>
-    <path d="M600 430 Q915 -90 1230 430" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 9"/>
+    <path d="M600 430 Q915 -40 1230 430" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 9"/>
     <g id="moon"><circle id="moonDark" r="26" fill="rgba(20,24,60,.85)"/><path id="moonLit" fill="#f3f0e6"/></g>
     <g id="sun"><circle r="70" fill="url(#glow)"/><circle r="28" fill="#ffe2a0"/></g>
     <path id="land" d="M0 440 L140 428 L300 436 L480 424 L700 434 L900 422 L1080 432 L1280 424 L1280 720 L0 720Z" fill="#120e1e"/>
@@ -73,19 +82,10 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Sego
     <div class="lbl">El cielo sobre Villavicencio</div>
     <div id="clock">--:--</div>
     <div id="date"></div>
-    <div id="now">Cargando el clima…</div>
   </div>
+  <div id="tempBox"><div id="tempBig">--°</div><div id="tempTxt">Cargando…</div></div>
 
-  <div id="ground">
-  <div id="fc" class="glass"><div id="fcSum">Pronóstico</div><div id="hours"></div></div>
-  <div id="days" class="glass"></div>
-  <div id="usd" class="glass">
-    <div class="lbl">Dólar en pesos</div>
-    <div id="usdVal">—</div>
-    <div id="usdChg"></div>
-    <div id="usdSub">Conectando…</div>
-  </div>
-  </div>
+  <div id="ground"></div>
 
   <div id="radio">
     <div id="btns"></div>
@@ -119,7 +119,7 @@ function fmt(n,dec){ return n.toLocaleString("es-CO",{minimumFractionDigits:dec,
 
 /* ---------- cielo: sol, luna y colores ---------- */
 var sunrise=null, sunset=null;
-function arcPt(f){ var t=f; var x=600+t*630; var y=(1-t)*(1-t)*430+2*(1-t)*t*(-90)+t*t*430; return [x,y]; }
+function arcPt(f){ var t=f; var x=600+t*630; var y=(1-t)*(1-t)*430+2*(1-t)*t*(-40)+t*t*430; return [x,y]; }
 function mix(a,b,t){ var pa=[parseInt(a.substr(1,2),16),parseInt(a.substr(3,2),16),parseInt(a.substr(5,2),16)], pb=[parseInt(b.substr(1,2),16),parseInt(b.substr(3,2),16),parseInt(b.substr(5,2),16)];
   return "#"+pa.map(function(v,i){ var c=Math.round(v+(pb[i]-v)*t).toString(16); return c.length<2?"0"+c:c; }).join(""); }
 var KEYS=[ // altura del sol -> colores (arriba, medio, abajo)
@@ -156,8 +156,12 @@ function drawSky(){
   var mg=$("#moon"), mt=$("#moonTxt"), name=moonName(ph);
   $("#moonLit").setAttribute("d", moonPath(ph,26));
   if(best!==null && !(ph<0.03||ph>0.97)){ var q=arcPt(best); mg.setAttribute("transform","translate("+q[0]+","+q[1]+")"); mg.style.display=""; mt.style.display=""; mt.style.left=(q[0]-60)+"px"; mt.style.top=(q[1]+38)+"px"; mt.style.width="120px"; mt.style.textAlign="center"; mt.textContent=name; }
-  else { mg.setAttribute("transform","translate(1200,70)"); mg.style.display=""; mt.style.display=""; mt.style.left="890px"; mt.style.top="60px"; mt.style.textAlign="right"; mt.style.width="280px"; mt.textContent=name+(rise?" · sale hacia las "+hourOnly(new Date(rise)):""); }
+  else { mg.style.display="none"; mt.style.display="none"; }
+  MOON={name:name, up:best!==null, rise:rise, ph:ph}; SUN={sr:sr, ss:ss};
+  var mc=document.getElementById("moonCard"); if(mc) mc.innerHTML=moonCard();
 }
+var MOON=null, SUN=null;
+function moonText(){ if(!MOON) return ""; return MOON.name+(MOON.up?" · en el cielo ahora":(MOON.rise?" · sale hacia las "+hourOnly(new Date(MOON.rise)):"")); }
 
 /* ---------- reloj ---------- */
 function tick(){ var d=new Date(); var t=d.toLocaleTimeString("es-CO",{hour:"numeric",minute:"2-digit",timeZone:TZ}).replace(/\s?[ap]\.\s?m\./,"");
@@ -168,24 +172,16 @@ function tick(){ var d=new Date(); var t=d.toLocaleTimeString("es-CO",{hour:"num
 /* ---------- clima (Open-Meteo, gratis, sin clave) ---------- */
 var WMO={0:"Despejado",1:"Casi despejado",2:"Parcialmente nublado",3:"Nublado",45:"Niebla",48:"Niebla",51:"Llovizna",53:"Llovizna",55:"Llovizna fuerte",61:"Lluvia débil",63:"Lluvia",65:"Lluvia fuerte",80:"Aguacero",81:"Aguaceros",82:"Aguacero fuerte",95:"Tormenta",96:"Tormenta",99:"Tormenta"};
 function loadWeather(){
-  var u="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=America%2FBogota&forecast_days=4";
+  var u="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,precipitation_probability&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=America%2FBogota&forecast_days=4";
   fetch(u).then(function(r){return r.json();}).then(function(w){
-    var cur=w.current; $("#now").innerHTML="<b>"+Math.round(cur.temperature_2m)+"°C</b> · "+(WMO[cur.weather_code]||"");
-    // horas: el string viene en hora local sin zona; Villavicencio es UTC-5 todo el año
+    var cur=w.current; $("#tempBig").textContent=Math.round(cur.temperature_2m)+"°"; $("#tempTxt").textContent=WMO[cur.weather_code]||"";
     function loc(s){ return new Date(s+":00-05:00"); }
     sunrise=loc(w.daily.sunrise[0]); sunset=loc(w.daily.sunset[0]);
     var now=Date.now(), idx=0; while(idx<w.hourly.time.length-1 && loc(w.hourly.time[idx+1])<=now) idx++;
-    var h="", first=null;
-    for(var i=idx;i<idx+24 && i<w.hourly.time.length;i++){ var pp=w.hourly.precipitation_probability[i]; if(first===null && pp>=50) first=i; }
-    for(var j=0;j<8;j++){ var k=idx+j*2; if(k>=w.hourly.time.length) break; var p=w.hourly.precipitation_probability[k]||0;
-      h+='<div class="h"><div class="t">'+(j===0?"Ahora":hourOnly(loc(w.hourly.time[k])))+'</div><div class="bar"><i style="height:'+p+'%"></i></div><div class="p">'+p+' %</div><div class="t">'+Math.round(w.hourly.temperature_2m[k])+'°</div></div>'; }
-    $("#hours").innerHTML=h;
-    $("#fcSum").textContent = first===null ? "Sin lluvia a la vista en las próximas 24 horas" : (first===idx ? "Probable lluvia ahora" : "Lluvia probable desde las "+hourOnly(loc(w.hourly.time[first])));
-    var names=["Hoy","Mañana"], dh="";
-    for(var d=0; d<3 && d<w.daily.time.length; d++){ var dn = d<2 ? names[d] : new Date(w.daily.time[d]+"T12:00:00-05:00").toLocaleDateString("es-CO",{weekday:"long",timeZone:TZ});
-      dh+='<div class="d"><span style="text-transform:capitalize">'+dn+'</span><span>'+Math.round(w.daily.temperature_2m_max[d])+'° / '+Math.round(w.daily.temperature_2m_min[d])+'°</span><span class="r">☂ '+(w.daily.precipitation_probability_max[d]||0)+' %</span></div>'; }
-    $("#days").innerHTML=dh; drawSky();
-  }).catch(function(){ $("#now").textContent="Clima no disponible por ahora"; });
+    var first=null; for(var i=idx;i<idx+12 && i<w.hourly.time.length;i++){ if(first===null && w.hourly.precipitation_probability[i]>=50) first=i; }
+    WX={w:w, idx:idx, loc:loc, rain: first===null ? null : (first===idx ? "Puede llover ahora" : "Puede llover desde las "+hourOnly(loc(w.hourly.time[first])))};
+    drawSky(); renderGround();
+  }).catch(function(){ $("#tempTxt").textContent="Clima no disponible"; });
 }
 
 /* ---------- dólar en pesos ---------- */
@@ -194,22 +190,49 @@ function loadTRM(){
   fetch("https://www.datos.gov.co/resource/32sa-8pi3.json?$order=vigenciadesde%20DESC&$limit=1").then(function(r){return r.json();})
    .then(function(a){ if(a&&a[0]){ trm=parseFloat(a[0].valor); showUsd(); } }).catch(function(){});
 }
-function showUsd(src){
-  var v=last, el=$("#usdVal");
-  if(v===null && trm!==null){ el.textContent="$"+fmt(trm,2); $("#usdChg").textContent=""; $("#usdSub").textContent="TRM oficial de hoy (sin dato en vivo por ahora)"; return; }
-  if(v===null) return;
-  el.textContent="$"+fmt(v,2);
-  if(trm!==null){ var d=v-trm, up=d>=0; $("#usdChg").innerHTML='<span style="color:'+(up?"#ffb3a8":"#a8f0c0")+'">'+(up?"▲ ":"▼ ")+fmt(Math.abs(d),2)+'</span> frente a la TRM'; }
-  $("#usdSub").innerHTML=(trm!==null?"TRM oficial $"+fmt(trm,2)+"<br>":"")+"En vivo · actualizado "+hm(new Date())+(src?" · "+src:"");
+var USDSRC="";
+function showUsd(src){ if(src) USDSRC=src; var a=document.querySelectorAll(".usdVal"); 
+  var v=last!==null?last:trm; for(var i=0;i<a.length;i++) a[i].textContent = v===null?"—":"$"+fmt(v,2);
+  var c=document.querySelectorAll(".usdChg"), txt="";
+  if(last!==null&&trm!==null){ var d=last-trm, up=d>=0; txt='<span style="color:'+(up?"#ffb3a8":"#a8f0c0")+'">'+(up?"▲ ":"▼ ")+fmt(Math.abs(d),2)+'</span> frente a la TRM'; }
+  for(i=0;i<c.length;i++) c[i].innerHTML=txt;
+  var sb=document.querySelectorAll(".usdSub"); for(i=0;i<sb.length;i++) sb[i].innerHTML=(trm!==null?"TRM oficial $"+fmt(trm,2)+" · ":"")+(last!==null?"en vivo "+hm(new Date()):"");
 }
 function loadUsd(){
   fetch("https://api.coinbase.com/v2/exchange-rates?currency=USD").then(function(r){return r.json();}).then(function(j){
     var v=parseFloat(j.data.rates.COP); if(!(v>1000)) throw 0;
-    if(last!==null && v!==last){ var el=$("#usdVal"); el.style.color = v>last ? "#ffb3a8" : "#a8f0c0"; setTimeout(function(){el.style.color="";},1500); }
+    if(last!==null && v!==last){ var els=document.querySelectorAll(".usdVal"); for(var q=0;q<els.length;q++){ (function(el){ el.style.color = v>last ? "#ffb3a8" : "#a8f0c0"; setTimeout(function(){el.style.color="";},1500); })(els[q]); } }
     last=v; showUsd("Coinbase");
   }).catch(function(){
     fetch("https://open.er-api.com/v6/latest/USD").then(function(r){return r.json();}).then(function(j){ var v=j.rates&&j.rates.COP; if(v){ last=v; showUsd("ExchangeRate-API"); } }).catch(function(){ showUsd(); });
   });
+}
+
+/* ---------- panel de abajo ---------- */
+var WX=null;
+function icon(code,sz){ sz=sz||40; var s='<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 40 40">';
+  var sun='<circle cx="20" cy="20" r="8" fill="#ffd36b"/>'+[0,45,90,135,180,225,270,315].map(function(a){return '<rect x="19" y="3" width="2" height="6" rx="1" fill="#ffd36b" transform="rotate('+a+' 20 20)"/>';}).join("");
+  var cloud=function(x,y,c){return '<path d="M'+(x+6)+' '+(y+14)+' a6 6 0 0 1 1-12 a8 8 0 0 1 15 2 a5 5 0 0 1 0 10z" fill="'+c+'"/>';};
+  if(code<=1) s+=sun; else if(code===2) s+='<g transform="translate(-5,-5) scale(.8)">'+sun+'</g>'+cloud(8,16,"#e6ecf5");
+  else if(code<=48) s+=cloud(6,10,"#d5dce8");
+  else if(code<=82) s+=cloud(6,6,"#c9d3e3")+'<path d="M13 26 l-2 6 M20 26 l-2 6 M27 26 l-2 6" stroke="#6cc4ff" stroke-width="2.4" stroke-linecap="round"/>';
+  else s+=cloud(6,6,"#aab4c6")+'<path d="M20 25 l-4 7 h5 l-3 6" stroke="#ffd36b" stroke-width="2.4" fill="none"/>';
+  return s+'</svg>'; }
+function dayName(d){ if(d===0) return "Hoy"; if(d===1) return "Mañana"; var n=new Date(WX.w.daily.time[d]+"T12:00:00-05:00").toLocaleDateString("es-CO",{weekday:"long",timeZone:TZ}); return n.charAt(0).toUpperCase()+n.slice(1); }
+function D(d,k){ return WX.w.daily[k][d]; }
+var USDCARD='<div class="glass card"><div class="k">Dólar en pesos</div><div class="usdVal" style="font-size:46px;font-weight:300;margin-top:6px;font-variant-numeric:tabular-nums;transition:color .6s">—</div><div class="usdChg" style="font-size:17px;margin-top:2px"></div><div class="usdSub" style="font-size:12px;opacity:.65;margin-top:6px"></div></div>';
+function moonCard(){
+  var ph=MOON?MOON.ph:0, sub=!MOON?"":(MOON.up?"En el cielo ahora":(MOON.rise?"Sale hacia las "+hourOnly(new Date(MOON.rise)):""));
+  return '<svg width="48" height="48" viewBox="-30 -30 60 60"><circle r="22" fill="rgba(255,255,255,.12)"/><path d="'+moonPath(ph,22)+'" fill="#f3f0e6"/></svg>'+
+    '<div style="font-size:18px;font-weight:600;margin-top:4px">'+(MOON?MOON.name:"Luna")+'</div><div class="mut" style="font-size:15px;margin-top:2px">'+sub+'</div>';
+}
+function renderGround(){
+  if(!WX) return; var g=$("#ground"), h="", d;
+  g.style.gridTemplateColumns="1fr 1fr 1fr 1fr 310px";
+  for(d=0;d<3;d++) h+='<div class="glass card" style="text-align:center"><div style="font-size:18px;font-weight:600">'+dayName(d)+'</div><div style="margin:6px 0 2px">'+icon(D(d,"weather_code"),48)+'</div><div style="font-size:24px">'+Math.round(D(d,"temperature_2m_max"))+'° <span class="mut">/ '+Math.round(D(d,"temperature_2m_min"))+'°</span></div><div style="color:#8fd3ff;font-size:16px;margin-top:2px">☂ '+(D(d,"precipitation_probability_max")||0)+' %</div></div>';
+  h+='<div class="glass card" id="moonCard" style="text-align:center">'+moonCard()+'</div>';
+  h+=USDCARD;
+  g.innerHTML=h; showUsd();
 }
 
 /* ---------- radio (igual que antes) ---------- */
